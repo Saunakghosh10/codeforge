@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeForge — Write Your First 10,000 Lines</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-base:#08080E;--bg-surface:#0F0F1A;--bg-elevated:#161625;--bg-card:#13131F;
+  --border:rgba(255,255,255,0.07);--border-h:rgba(255,255,255,0.13);
+  --tp:#EEEEF5;--ts:#8888A8;--tm:#55556A;
+  --accent:#E91E8C;--ah:#C4177A;--as:rgba(233,30,140,0.12);--as2:rgba(233,30,140,0.06);
+  --ok:#22C55E;--warn:#F59E0B;--blue:#3B82F6;
+  --r-sm:6px;--r-md:10px;--r-lg:16px;--r-xl:24px;
+  --f:'Inter',sans-serif;--m:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--f);background:var(--bg-base);color:var(--tp);line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg-base)}::-webkit-scrollbar-thumb{background:#2a2a3d;border-radius:3px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 5%;height:64px;background:rgba(8,8,14,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;color:var(--tp);text-decoration:none}
+.logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff}
+.nav-links{display:flex;align-items:center;gap:32px;list-style:none}
+.nav-links a{font-size:14px;color:var(--ts);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--tp)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:var(--r-md);font-size:14px;font-weight:500;font-family:var(--f);cursor:pointer;text-decoration:none;transition:all .2s;border:1px solid transparent}
+.btn-ghost{color:var(--ts);background:transparent}
+.btn-ghost:hover{color:var(--tp);background:rgba(255,255,255,0.05)}
+.btn-outline{color:var(--tp);background:transparent;border-color:var(--border-h)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-primary{color:#fff;background:var(--accent);border-color:var(--accent);font-weight:600}
+.btn-primary:hover{background:var(--ah);transform:translateY(-1px);box-shadow:0 8px 24px rgba(233,30,140,.3)}
+.btn-lg{padding:14px 28px;font-size:16px;border-radius:var(--r-lg)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 5% 80px;text-align:center;position:relative;overflow:hidden}
+.hero-glow{position:absolute;top:0;left:50%;transform:translateX(-50%);width:900px;height:600px;background:radial-gradient(ellipse at center top,rgba(233,30,140,.18) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:99px;background:var(--as);border:1px solid rgba(233,30,140,.3);font-size:13px;color:var(--accent);font-weight:500;margin-bottom:28px}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(44px,7.5vw,88px);font-weight:900;line-height:1.04;letter-spacing:-.035em;margin-bottom:24px;max-width:960px}
+.hero h1 .ac{color:var(--accent)}
+.hero-sub{font-size:clamp(16px,2vw,19px);color:var(--ts);max-width:580px;margin-bottom:40px;line-height:1.7}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.hero-note{font-size:13px;color:var(--tm);margin-top:16px}
+.lang-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:60px}
+.lang-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--bg-card);font-size:13px;font-weight:500;color:var(--ts);transition:all .2s;cursor:default}
+.lang-pill:hover{border-color:var(--border-h);color:var(--tp);transform:translateY(-2px)}
+.ld{width:8px;height:8px;border-radius:50%}
+
+/* STATS BAR */
+.stats-bar{padding:20px 5%;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;justify-content:center;gap:64px;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-num{font-size:30px;font-weight:800;color:var(--tp)}
+.stat-num span{color:var(--accent)}
+.stat-lbl{font-size:13px;color:var(--tm);margin-top:2px}
+
+/* SECTION */
+section{padding:100px 5%}
+.sec-label{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.sec-title{font-size:clamp(28px,4vw,50px);font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:16px;max-width:700px}
+.sec-sub{font-size:17px;color:var(--ts);max-width:560px;line-height:1.7;margin-bottom:56px}
+.ctr{text-align:center;margin-left:auto;margin-right:auto}
+.bg-alt{background:var(--bg-surface)}
+.divider{height:1px;background:var(--border)}
+
+/* DEMO */
+.demo-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;max-width:1100px;margin:0 auto}
+.demo-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--bg-elevated);border-bottom:1px solid var(--border)}
+.dots{display:flex;gap:6px}
+.dots span{width:12px;height:12px;border-radius:50%}
+.dots span:nth-child(1){background:#FF5F57}
+.dots span:nth-child(2){background:#FFBD2E}
+.dots span:nth-child(3){background:#28C840}
+.demo-url{font-size:13px;color:var(--tm);font-family:var(--m)}
+.demo-tag{font-size:11px;padding:3px 10px;background:var(--as);color:var(--accent);border-radius:99px;border:1px solid rgba(233,30,140,.2)}
+.demo-cols{display:grid;grid-template-columns:280px 1fr 280px;min-height:420px}
+.demo-left{padding:22px 18px;border-right:1px solid var(--border);font-size:13px}
+.d-journey{font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.d-title{font-size:16px;font-weight:700;margin-bottom:14px}
+.d-head{font-size:12px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px}
+.d-prose{font-size:12.5px;color:var(--ts);line-height:1.7}
+.code-ex{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;font-family:var(--m);font-size:12px;color:#b8b8d0;margin:10px 0;line-height:1.7}
+.kw{color:#E91E8C}.fn{color:#82AAFF}.str{color:#C3E88D}.num{color:#F78C6C}.cmt{color:#546E7A}
+.instr{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;font-size:12px;color:var(--ts);line-height:1.65;margin-top:8px}
+.instr strong{color:var(--tp)}
+.demo-mid{display:flex;flex-direction:column}
+.tabs{display:flex;align-items:center;gap:4px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg-elevated)}
+.tab{padding:6px 14px;border-radius:var(--r-sm);font-size:12px;font-weight:500;cursor:pointer;color:var(--tm);transition:all .15s}
+.tab.act{background:var(--as);color:var(--accent)}
+.toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.tbtn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:var(--r-sm);font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--bg-elevated);color:var(--ts);transition:all .15s}
+.tbtn:hover{border-color:var(--border-h);color:var(--tp)}
+.tbtn-run{background:var(--accent);border-color:var(--accent);color:#fff}
+.editor{flex:1;padding:16px;font-family:var(--m);font-size:13px;line-height:1.8;background:var(--bg-base);overflow:auto}
+.ln{display:flex;gap:20px}
+.lno{color:var(--tm);user-select:none;width:20px;text-align:right;flex-shrink:0}
+.demo-right{border-left:1px solid var(--border);display:flex;flex-direction:column;font-size:13px}
+.ai-hdr{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;background:var(--bg-elevated);display:flex;align-items:center;gap:8px}
+.ai-live{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.msgs{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.msg{padding:10px 12px;border-radius:var(--r-md);font-size:12px;line-height:1.65}
+.msg-bot{background:var(--bg-elevated);border:1px solid var(--border);color:var(--ts)}
+.msg-user{background:var(--as);border:1px solid rgba(233,30,140,.15);color:var(--tp);align-self:flex-end;max-width:85%}
+.ai-in{padding:10px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center}
+.ai-in input{flex:1;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--r-md);padding:7px 10px;font-size:12px;color:var(--tp);outline:none;font-family:var(--f)}
+.ai-in input::placeholder{color:var(--tm)}
+.ai-send{width:28px;height:28px;border-radius:var(--r-sm);background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;flex-shrink:0}
+
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.feat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;transition:all .25s}
+.feat-card:hover{border-color:var(--border-h);transform:translateY(-4px)}
+.feat-icon{width:44px;height:44px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:18px;background:var(--as);color:var(--accent)}
+.feat-title{font-size:17px;font-weight:600;margin-bottom:10px}
+.feat-desc{font-size:14px;color:var(--ts);line-height:1.65}
+
+/* STEPS */
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.step{padding:32px 28px;border-right:1px solid var(--border);background:var(--bg-card)}
+.step:last-child{border-right:none}
+.step-n{font-size:42px;font-weight:900;font-family:var(--m);color:rgba(233,30,140,.25);line-height:1;margin-bottom:16px}
+.step-t{font-size:17px;font-weight:700;margin-bottom:10px}
+.step-d{font-size:14px;color:var(--ts);line-height:1.65}
+
+/* LANGUAGES */
+.lang-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.lang-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;transition:all .25s;cursor:pointer;text-decoration:none;display:block}
+.lang-card:hover{border-color:var(--border-h);transform:translateY(-4px)}
+.lc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.lc-icon{width:48px;height:48px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;font-family:var(--m)}
+.lc-badge{font-size:11px;padding:4px 10px;border-radius:99px;font-weight:500}
+.lc-name{font-size:17px;font-weight:700;margin-bottom:6px;color:var(--tp)}
+.lc-desc{font-size:13px;color:var(--ts);line-height:1.55;margin-bottom:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:3px 8px;border-radius:var(--r-sm);background:var(--bg-elevated);border:1px solid var(--border);color:var(--tm)}
+.prog-row{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:12px;color:var(--tm)}
+.prog-bar{width:100%;height:3px;background:var(--bg-elevated);border-radius:2px;margin-top:6px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;background:var(--accent)}
+.cpp-i{background:rgba(0,89,156,.15);color:#60A5FA}
+.cpp-b{background:rgba(0,89,156,.1);color:#60A5FA;border-color:rgba(0,89,156,.3)}
+.py-i{background:rgba(55,118,171,.12);color:#FDE68A}
+.py-b{background:rgba(253,230,138,.08);color:#FDE68A;border-color:rgba(253,230,138,.2)}
+.js-i{background:rgba(247,223,30,.12);color:#FDE047}
+.js-b{background:rgba(253,224,71,.07);color:#FDE047;border-color:rgba(253,224,71,.2)}
+.ts-i{background:rgba(49,120,198,.15);color:#93C5FD}
+.ts-b{background:rgba(49,120,198,.1);color:#93C5FD;border-color:rgba(147,197,253,.2)}
+.go-i{background:rgba(0,172,215,.12);color:#67E8F9}
+.go-b{background:rgba(0,172,215,.08);color:#67E8F9;border-color:rgba(103,232,249,.2)}
+.rs-i{background:rgba(206,66,43,.15);color:#FCA5A5}
+.rs-b{background:rgba(252,165,165,.1);color:#FCA5A5;border-color:rgba(252,165,165,.2)}
+
+/* GAMIFICATION */
+.gam-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px;margin:0 auto}
+.gam-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px}
+.gam-title{font-size:13px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.07em;margin-bottom:16px}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.badge-it{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:var(--r-md);background:var(--bg-elevated);border:1px solid var(--border);font-size:11px;color:var(--tm);text-align:center}
+.be{font-size:24px}
+.streak-row{display:flex;align-items:center;gap:16px;padding:14px;background:var(--bg-elevated);border-radius:var(--r-md);border:1px solid var(--border);margin-top:12px}
+.streak-n{font-size:34px;font-weight:900;color:var(--warn)}
+.streak-lbl{font-size:13px;color:var(--ts)}
+.streak-lbl strong{color:var(--tp);display:block}
+.lb-list{display:flex;flex-direction:column;gap:8px}
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r-md);background:var(--bg-elevated);border:1px solid var(--border);font-size:13px}
+.lb-rank{width:22px;font-weight:700;color:var(--tm);font-family:var(--m)}
+.gold{color:#F59E0B}.silver{color:#94A3B8}.bronze{color:#CD7C54}
+.lb-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.lb-nm{flex:1;color:var(--tp)}
+.lb-xp{font-family:var(--m);font-size:12px;color:var(--accent)}
+
+/* TESTIMONIALS */
+.test-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.test-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px}
+.t-stars{color:#F59E0B;font-size:14px;margin-bottom:14px;letter-spacing:2px}
+.t-text{font-size:14px;color:var(--ts);line-height:1.7;margin-bottom:20px}
+.t-auth{display:flex;align-items:center;gap:12px}
+.t-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.t-name{font-size:14px;font-weight:600}
+.t-role{font-size:12px;color:var(--tm)}
+
+/* PRICING */
+.price-toggle{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:48px;font-size:14px;color:var(--ts)}
+.toggle{width:44px;height:24px;border-radius:99px;background:var(--accent);cursor:pointer;position:relative;transition:background .2s;border:none}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:23px;transition:left .2s}
+.toggle.off{background:#2a2a3d}
+.toggle.off::after{left:3px}
+.save{background:rgba(34,197,94,.15);color:var(--ok);border:1px solid rgba(34,197,94,.2);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:1000px;margin:0 auto;align-items:start}
+.price-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:32px;position:relative}
+.price-card.feat{border-color:var(--accent);box-shadow:0 0 40px rgba(233,30,140,.12),inset 0 1px 0 rgba(233,30,140,.15)}
+.price-card.feat::before{content:'Most Popular';position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:4px 14px;border-radius:99px}
+.p-tier{font-size:13px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.p-price{display:flex;align-items:baseline;gap:4px;margin-bottom:6px}
+.p-amt{font-size:48px;font-weight:900;letter-spacing:-.03em}
+.p-per{font-size:16px;color:var(--ts)}
+.p-desc{font-size:14px;color:var(--ts);margin-bottom:24px;line-height:1.55}
+.p-div{height:1px;background:var(--border);margin:20px 0}
+.p-feats{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+.p-feats li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--ts)}
+.ck{width:18px;height:18px;border-radius:50%;background:rgba(34,197,94,.15);color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;margin-top:1px}
+.xk{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.05);color:var(--tm);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;margin-top:1px}
+
+/* FAQ */
+.faq-list{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.faq{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.faq-q{padding:18px 24px;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:background .15s;user-select:none}
+.faq-q:hover{background:var(--bg-elevated)}
+.faq-chev{color:var(--tm);font-size:18px;transition:transform .2s;flex-shrink:0}
+.faq-a{padding:0 24px;font-size:14px;color:var(--ts);line-height:1.7;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .2s}
+.faq.open .faq-a{max-height:300px;padding:0 24px 18px}
+.faq.open .faq-chev{transform:rotate(180deg)}
+
+/* CTA */
+.cta-sec{padding:100px 5%;background:var(--bg-surface);border-top:1px solid var(--border);text-align:center}
+.cta-sec h2{font-size:clamp(32px,6vw,64px);font-weight:900;letter-spacing:-.035em;margin-bottom:20px}
+.cta-sec p{font-size:18px;color:var(--ts);margin-bottom:40px;max-width:480px;margin-left:auto;margin-right:auto}
+
+/* FOOTER */
+footer{background:var(--bg-base);border-top:1px solid var(--border);padding:48px 5% 32px}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
+.foot-desc{font-size:14px;color:var(--ts);line-height:1.7;margin-top:12px;max-width:280px}
+.foot-col-t{font-size:13px;font-weight:600;color:var(--tp);margin-bottom:16px}
+.foot-links{list-style:none;display:flex;flex-direction:column;gap:10px}
+.foot-links a{font-size:14px;color:var(--ts);text-decoration:none;transition:color .2s}
+.foot-links a:hover{color:var(--tp)}
+.foot-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--tm)}
+.foot-soc{display:flex;gap:10px}
+.soc{width:32px;height:32px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;justify-content:center;color:var(--tm);text-decoration:none;font-size:12px;transition:all .2s}
+.soc:hover{border-color:var(--border-h);color:var(--tp)}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+@media(max-width:960px){
+  .demo-cols{grid-template-columns:1fr}
+  .demo-left,.demo-right{border:none;border-top:1px solid var(--border)}
+  .steps-grid{grid-template-columns:1fr 1fr}
+  .step{border-right:none;border-bottom:1px solid var(--border)}
+  .step:nth-child(odd){border-right:1px solid var(--border)}
+  .step:last-child{border-bottom:none}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .gam-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .nav-links{display:none}
+  .steps-grid{grid-template-columns:1fr}
+  .step{border-right:none}
+  .foot-grid{grid-template-columns:1fr}
+  .foot-bottom{flex-direction:column;gap:12px}
+  .gam-grid{grid-template-columns:1fr}
+  .stats-bar{gap:28px}
+}
+
+/* ── UNIVERSAL MOBILE NAV ── */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.07);background:#161625;transition:border-color .15s;flex-shrink:0}
+.hamburger:hover{border-color:rgba(255,255,255,0.13)}
+.hamburger span{width:18px;height:2px;background:#8888A8;border-radius:2px;transition:all .25s;display:block}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mobile-drawer{position:fixed;top:64px;left:0;right:0;bottom:0;z-index:250;background:rgba(8,8,14,.97);backdrop-filter:blur(16px);transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;padding:28px;overflow-y:auto}
+.mobile-drawer.open{transform:translateX(0)}
+.mob-nav-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;font-size:16px;font-weight:600;color:#8888A8;text-decoration:none;transition:all .15s;margin-bottom:4px;border:1px solid transparent}
+.mob-nav-item:hover,.mob-nav-item.act{background:rgba(233,30,140,0.12);color:#E91E8C;border-color:rgba(233,30,140,.15)}
+.mob-divider{height:1px;background:rgba(255,255,255,0.07);margin:16px 0}
+.mob-auth-row{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,0.07)}
+@media(max-width:768px){
+  .nav-center{display:none!important}
+  .streak-pill,.xp-pill{display:none!important}
+  .hamburger{display:flex!important}
+  .hide-mobile{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo"><div class="logo-icon">CF</div>CodeForge</a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#languages">Languages</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="codeforge-signin.html" class="btn btn-ghost">Sign in</a>
+    <a href="codeforge-signup.html" class="btn btn-primary">Start for free</a>
+  </div>
+<div class="hamburger" id="hbg" onclick="toggleMobNav()"><span></span><span></span><span></span></div></nav>
+<div class="mobile-drawer" id="mobDrawer">
+
+  <a href="codeforge-landing.html" class="mob-nav-item">&#127968; Home</a>
+  <a href="codeforge-about.html" class="mob-nav-item">&#128736; About</a>
+  <a href="codeforge-pricing.html" class="mob-nav-item">&#128181; Pricing</a>
+  <div class="mob-divider"></div>
+  <div class="mob-auth-row">
+    <a href="codeforge-signin.html" style="display:flex;align-items:center;justify-content:center;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.13);color:#EEEEF5;text-decoration:none;font-size:14px;font-weight:600">Sign in</a>
+    <a href="codeforge-signup.html" style="display:flex;align-items:center;justify-content:center;padding:12px;border-radius:10px;background:#E91E8C;color:#fff;text-decoration:none;font-size:14px;font-weight:700">Start for free &#8594;</a>
+  </div>
+
+</div>
+<script>
+function toggleMobNav(){
+  document.getElementById('hbg').classList.toggle('open');
+  document.getElementById('mobDrawer').classList.toggle('open');
+  document.body.style.overflow = document.getElementById('mobDrawer').classList.contains('open') ? 'hidden' : '';
+}
+document.getElementById('mobDrawer').querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  document.getElementById('hbg').classList.remove('open');
+  document.getElementById('mobDrawer').classList.remove('open');
+  document.body.style.overflow = '';
+}));
+</script>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge"><div class="badge-dot"></div>6 languages &middot; 870+ exercises &middot; AI-powered mentor</div>
+  <h1>Write your first<br><span class="ac">10,000 lines</span><br>of code</h1>
+  <p class="hero-sub">The only platform that teaches C++, Python, JavaScript, TypeScript, Go, and Rust through hundreds of progressive exercises&nbsp;&mdash; not lectures.</p>
+  <div class="hero-ctas">
+    <a href="#" class="btn btn-primary btn-lg">Start learning for free &rarr;</a>
+    <a href="#demo" class="btn btn-outline btn-lg">See how it works</a>
+  </div>
+  <p class="hero-note">Free forever for basics &nbsp;&middot;&nbsp; No credit card required</p>
+  <div class="lang-strip">
+    <div class="lang-pill"><div class="ld" style="background:#60A5FA"></div>C++ &middot; 150 exercises</div>
+    <div class="lang-pill"><div class="ld" style="background:#FDE68A"></div>Python &middot; 150 exercises</div>
+    <div class="lang-pill"><div class="ld" style="background:#FDE047"></div>JavaScript &middot; 150 exercises</div>
+    <div class="lang-pill"><div class="ld" style="background:#93C5FD"></div>TypeScript &middot; 120 exercises</div>
+    <div class="lang-pill"><div class="ld" style="background:#67E8F9"></div>Go &middot; 150 exercises</div>
+    <div class="lang-pill"><div class="ld" style="background:#FCA5A5"></div>Rust &middot; 150 exercises</div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">870<span>+</span></div><div class="stat-lbl">Guided exercises</div></div>
+  <div class="stat-item"><div class="stat-num">6</div><div class="stat-lbl">Languages</div></div>
+  <div class="stat-item"><div class="stat-num">12k<span>+</span></div><div class="stat-lbl">Active learners</div></div>
+  <div class="stat-item"><div class="stat-num">4.9<span>&#9733;</span></div><div class="stat-lbl">Average rating</div></div>
+</div>
+
+<!-- DEMO -->
+<section class="bg-alt" style="padding-top:100px;padding-bottom:100px" id="demo">
+  <div style="text-align:center;margin-bottom:48px">
+    <div class="sec-label">How it feels</div>
+    <h2 class="sec-title ctr" style="margin-bottom:16px">Stop reading. Start writing.</h2>
+    <p class="sec-sub ctr" style="margin-bottom:0">Every exercise: a focused lesson, a real editor, and an AI mentor that never gives away the answer.</p>
+  </div>
+  <div class="demo-wrap">
+    <div class="demo-bar">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="demo-url">codeforge.dev/problems/rust/print-number</div>
+      <div class="demo-tag">Journey 1 &middot; Rust Basics</div>
+    </div>
+    <div class="demo-cols">
+      <div class="demo-left">
+        <div class="d-journey">&#127987; Journey 1 &middot; Rust</div>
+        <div class="d-title">Print Number</div>
+        <div class="d-head">Declaring Variables</div>
+        <div class="d-prose">In Rust, variables are declared with the <code style="background:var(--bg-elevated);padding:1px 5px;border-radius:3px;font-family:var(--m);font-size:11px;color:#E91E8C">let</code> keyword. By default they&rsquo;re immutable. Let&rsquo;s declare one and print it.</div>
+        <div class="code-ex"><div><span class="kw">fn</span> <span class="fn">main</span>() {</div><div>&nbsp;&nbsp;<span class="kw">let</span> x = <span class="num">1</span>;</div><div>&nbsp;&nbsp;<span class="fn">println!</span>(<span class="str">"{}"</span>, x);</div><div>}</div></div>
+        <div class="d-head">Instructions</div>
+        <div class="instr">Declare a variable <strong>x</strong> and print it. Tests pass when the value <strong>42</strong> is printed.</div>
+      </div>
+      <div class="demo-mid">
+        <div class="tabs">
+          <div class="tab act">&#60;/&#62; Editor</div>
+          <div class="tab">&#9654; Console</div>
+          <div class="tab">&#10003; Tests</div>
+        </div>
+        <div class="toolbar">
+          <div class="tbtn tbtn-run">&#9654; Run</div>
+          <div class="tbtn">&#10003; Test</div>
+          <div class="tbtn">&#128259; History</div>
+          <div class="tbtn">&#8635; Reset</div>
+        </div>
+        <div class="editor">
+          <div class="ln"><span class="lno">1</span><span class="cmt">// main.rs</span></div>
+          <div class="ln"><span class="lno">2</span><span class="kw">fn</span> <span class="fn">main</span>() {</div>
+          <div class="ln"><span class="lno">3</span><span style="padding-left:24px"><span class="kw">let</span> x = <span class="num">42</span>;</span></div>
+          <div class="ln"><span class="lno">4</span><span style="padding-left:24px"><span class="fn">println!</span>(<span class="str">"{}"</span>, x);</span></div>
+          <div class="ln"><span class="lno">5</span>}</div>
+        </div>
+      </div>
+      <div class="demo-right">
+        <div class="ai-hdr"><div class="ai-live"></div>AI Mentor</div>
+        <div class="msgs">
+          <div class="msg msg-bot">&#128075; Ask me anything! I can explain concepts, help debug, or give hints without spoiling it.</div>
+          <div class="msg msg-user">Why does println! have an exclamation mark?</div>
+          <div class="msg msg-bot">In Rust, <code style="background:rgba(255,255,255,.08);padding:1px 4px;border-radius:3px;font-family:var(--m);font-size:11px">println!</code> is a <strong>macro</strong>, not a function &mdash; the <code style="background:rgba(255,255,255,.08);padding:1px 4px;border-radius:3px;font-family:var(--m);font-size:11px">!</code> is Rust&rsquo;s signal for that. Macros expand at compile time and can take variable arguments, enabling the <code style="background:rgba(255,255,255,.08);padding:1px 4px;border-radius:3px;font-family:var(--m);font-size:11px">"{}"</code> placeholder magic.</div>
+        </div>
+        <div class="ai-in">
+          <input type="text" placeholder="Ask about this problem...">
+          <button class="ai-send">&#8593;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<div class="divider"></div>
+<section id="features">
+  <div style="text-align:center;margin-bottom:56px">
+    <div class="sec-label">Features</div>
+    <h2 class="sec-title ctr" style="margin-bottom:16px">Everything built around one idea</h2>
+    <p class="sec-sub ctr" style="margin-bottom:0">You learn by writing code, not watching it. Every feature serves that principle.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card reveal"><div class="feat-icon">&#128196;</div><div class="feat-title">Structured Journeys</div><div class="feat-desc">10 chapters per language, 15 exercises each. Concepts build on each other. No random jumping around.</div></div>
+    <div class="feat-card reveal"><div class="feat-icon">&#129504;</div><div class="feat-title">Contextual AI Mentor</div><div class="feat-desc">The AI knows your code, the problem, and your test results. It gives hints, not answers &mdash; until you really need them.</div></div>
+    <div class="feat-card reveal"><div class="feat-icon">&#9654;</div><div class="feat-title">Real Code Execution</div><div class="feat-desc">Your code runs in a real sandboxed environment per language. Actual compilers, actual errors, actual output.</div></div>
+    <div class="feat-card reveal"><div class="feat-icon">&#128293;</div><div class="feat-title">Streaks &amp; XP</div><div class="feat-desc">Daily streaks, XP points, levels, and badges. A leaderboard that makes showing up every day addictive.</div></div>
+    <div class="feat-card reveal"><div class="feat-icon">&#9889;</div><div class="feat-title">Daily Challenges</div><div class="feat-desc">One fresh challenge per language every day. Earn bonus XP and protect your streak.</div></div>
+    <div class="feat-card reveal"><div class="feat-icon">&#128203;</div><div class="feat-title">Playground</div><div class="feat-desc">Free-form code editor for any language. Experiment without constraints. Save snippets with Premium.</div></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<div class="divider"></div>
+<section class="bg-alt">
+  <div style="text-align:center;margin-bottom:56px">
+    <div class="sec-label">The process</div>
+    <h2 class="sec-title ctr">Four steps. Every exercise.</h2>
+  </div>
+  <div class="steps-grid">
+    <div class="step reveal"><div class="step-n">01</div><div class="step-t">Read the mini-lesson</div><div class="step-d">Under 200 words. Just enough context to understand the concept &mdash; nothing more, nothing less.</div></div>
+    <div class="step reveal"><div class="step-n">02</div><div class="step-t">Write the code</div><div class="step-d">A real Monaco editor. No fill-in-the-blank, no multiple choice. You write actual working code.</div></div>
+    <div class="step reveal"><div class="step-n">03</div><div class="step-t">Run &amp; test it</div><div class="step-d">Hit Run to see output. Hit Test to check against real test cases. The compiler tells you the truth.</div></div>
+    <div class="step reveal"><div class="step-n">04</div><div class="step-t">Get AI feedback</div><div class="step-d">After passing, ask the AI to review your solution for style, idioms, and best practices.</div></div>
+  </div>
+</section>
+
+<!-- LANGUAGES -->
+<div class="divider"></div>
+<section id="languages">
+  <div style="text-align:center;margin-bottom:56px">
+    <div class="sec-label">Six languages</div>
+    <h2 class="sec-title ctr" style="margin-bottom:16px">One platform for every language that matters</h2>
+    <p class="sec-sub ctr" style="margin-bottom:0">Systems, web, scripting, concurrency &mdash; all the languages the industry actually uses.</p>
+  </div>
+  <div class="lang-grid">
+    <a href="#" class="lang-card reveal">
+      <div class="lc-top"><div class="lc-icon cpp-i">C++</div><div class="lc-badge cpp-b">150 exercises</div></div>
+      <div class="lc-name">C++</div>
+      <div class="lc-desc">Systems programming, OOP, STL, smart pointers, and modern C++20. The language behind game engines, browsers, and operating systems.</div>
+      <div class="tags"><div class="tag">Basics</div><div class="tag">OOP</div><div class="tag">STL</div><div class="tag">Pointers</div><div class="tag">Templates</div><div class="tag">+5 more</div></div>
+      <div class="prog-row"><span>0 / 150 completed</span><span>0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div>
+    </a>
+    <a href="#" class="lang-card reveal">
+      <div class="lc-top"><div class="lc-icon py-i">Py</div><div class="lc-badge py-b">150 exercises</div></div>
+      <div class="lc-name">Python</div>
+      <div class="lc-desc">From scripting to ML pipelines. Covers fundamentals, OOP, decorators, generators, and the rich standard library.</div>
+      <div class="tags"><div class="tag">Basics</div><div class="tag">Lists</div><div class="tag">OOP</div><div class="tag">Functional</div><div class="tag">Modules</div><div class="tag">+5 more</div></div>
+      <div class="prog-row"><span>0 / 150 completed</span><span>0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div>
+    </a>
+    <a href="#" class="lang-card reveal">
+      <div class="lc-top"><div class="lc-icon js-i">JS</div><div class="lc-badge js-b">150 exercises</div></div>
+      <div class="lc-name">JavaScript</div>
+      <div class="lc-desc">Closures, async/await, ES6+, and functional patterns. The language the web runs on &mdash; mastered through practice.</div>
+      <div class="tags"><div class="tag">Basics</div><div class="tag">Arrays</div><div class="tag">Async</div><div class="tag">ES6+</div><div class="tag">Patterns</div><div class="tag">+5 more</div></div>
+      <div class="prog-row"><span>0 / 150 completed</span><span>0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div>
+    </a>
+    <a href="#" class="lang-card reveal">
+      <div class="lc-top"><div class="lc-icon ts-i">TS</div><div class="lc-badge ts-b">120 exercises</div></div>
+      <div class="lc-name">TypeScript</div>
+      <div class="lc-desc">Type safety, generics, advanced types, and real-world patterns. JS with the guardrails that scale to large codebases.</div>
+      <div class="tags"><div class="tag">Types</div><div class="tag">Generics</div><div class="tag">Utility Types</div><div class="tag">Patterns</div><div class="tag">+4 more</div></div>
+      <div class="prog-row"><span>0 / 120 completed</span><span>0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div>
+    </a>
+    <a href="#" class="lang-card reveal">
+      <div class="lc-top"><div class="lc-icon go-i">Go</div><div class="lc-badge go-b">150 exercises</div></div>
+      <div class="lc-name">Go</div>
+      <div class="lc-desc">Goroutines, channels, interfaces, and idiomatic Go. The language powering Docker, Kubernetes, and cloud infrastructure.</div>
+      <div class="tags"><div class="tag">Basics</div><div class="tag">Structs</div><div class="tag">Goroutines</div><div class="tag">Channels</div><div class="tag">Errors</div><div class="tag">+5 more</div></div>
+      <div class="prog-row"><span>0 / 150 completed</span><span>0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div>
+    </a>
+    <a href="#" class="lang-card reveal">
+      <div class="lc-top"><div class="lc-icon rs-i">Rs</div><div class="lc-badge rs-b">150 exercises</div></div>
+      <div class="lc-name">Rust</div>
+      <div class="lc-desc">Ownership, lifetimes, traits, and zero-cost abstractions. The future of systems programming &mdash; safe, fast, expressive.</div>
+      <div class="tags"><div class="tag">Ownership</div><div class="tag">Enums</div><div class="tag">Traits</div><div class="tag">Iterators</div><div class="tag">Errors</div><div class="tag">+5 more</div></div>
+      <div class="prog-row"><span>0 / 150 completed</span><span>0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div>
+    </a>
+  </div>
+</section>
+
+<!-- GAMIFICATION -->
+<div class="divider"></div>
+<section class="bg-alt">
+  <div style="text-align:center;margin-bottom:56px">
+    <div class="sec-label">Gamification</div>
+    <h2 class="sec-title ctr" style="margin-bottom:16px">Stay motivated. Stay consistent.</h2>
+    <p class="sec-sub ctr" style="margin-bottom:0">Streaks, XP, badges, and leaderboards make showing up every day feel rewarding.</p>
+  </div>
+  <div class="gam-grid">
+    <div class="gam-card reveal">
+      <div class="gam-title">Badges to earn</div>
+      <div class="badge-grid">
+        <div class="badge-it"><div class="be">&#129408;</div>Crabmaster</div>
+        <div class="badge-it"><div class="be">&#128013;</div>Pythonista</div>
+        <div class="badge-it"><div class="be">&#9881;</div>Gear Head</div>
+        <div class="badge-it"><div class="be">&#128293;</div>On Fire</div>
+        <div class="badge-it"><div class="be">&#128039;</div>Gopher</div>
+        <div class="badge-it"><div class="be">&#128142;</div>Diamond</div>
+        <div class="badge-it"><div class="be">&#11088;</div>Perfectionist</div>
+        <div class="badge-it"><div class="be">&#9889;</div>Speed Runner</div>
+      </div>
+      <div class="streak-row">
+        <div class="streak-n">&#128293; 14</div>
+        <div class="streak-lbl"><strong>Day streak</strong>7 more days unlocks a 300 XP bonus</div>
+      </div>
+    </div>
+    <div class="gam-card reveal">
+      <div class="gam-title">Weekly leaderboard</div>
+      <div class="lb-list">
+        <div class="lb-row"><div class="lb-rank gold">1</div><div class="lb-av" style="background:rgba(245,158,11,.15);color:#F59E0B">AK</div><div class="lb-nm">alex_k</div><div class="lb-xp">4,820 XP</div></div>
+        <div class="lb-row"><div class="lb-rank silver">2</div><div class="lb-av" style="background:rgba(148,163,184,.15);color:#94A3B8">MR</div><div class="lb-nm">mira_r</div><div class="lb-xp">3,990 XP</div></div>
+        <div class="lb-row"><div class="lb-rank bronze">3</div><div class="lb-av" style="background:rgba(205,124,84,.15);color:#CD7C54">JS</div><div class="lb-nm">js_dev99</div><div class="lb-xp">3,450 XP</div></div>
+        <div class="lb-row" style="border-color:rgba(233,30,140,.2);background:var(--as2)">
+          <div class="lb-rank" style="color:var(--accent)">12</div>
+          <div class="lb-av" style="background:var(--as);color:var(--accent)">YO</div>
+          <div class="lb-nm" style="color:var(--accent)">you</div>
+          <div class="lb-xp" style="color:var(--accent)">1,240 XP</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<div class="divider"></div>
+<section>
+  <div style="text-align:center;margin-bottom:56px">
+    <div class="sec-label">Testimonials</div>
+    <h2 class="sec-title ctr">Developers who actually use it</h2>
+  </div>
+  <div class="test-grid">
+    <div class="test-card reveal">
+      <div class="t-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+      <div class="t-text">"I tried Codecademy and Exercism. CodeForge is the first platform that made me feel like I was writing real code, not filling in blanks. The AI mentor is genuinely useful."</div>
+      <div class="t-auth"><div class="t-av cpp-i">RK</div><div><div class="t-name">Rahul K.</div><div class="t-role">Backend Developer, Bangalore</div></div></div>
+    </div>
+    <div class="test-card reveal">
+      <div class="t-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+      <div class="t-text">"Switched teams and needed to pick up Go fast. Did 3 chapters in a weekend. The exercises are perfectly scoped. Goroutines section especially good."</div>
+      <div class="t-auth"><div class="t-av go-i">SM</div><div><div class="t-name">Sarah M.</div><div class="t-role">Platform Engineer, Berlin</div></div></div>
+    </div>
+    <div class="test-card reveal">
+      <div class="t-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+      <div class="t-text">"The Rust ownership section is clearer than anything I&rsquo;ve read, and I&rsquo;ve read the Book twice. Actually writing code to pass tests makes it stick in a way reading never did."</div>
+      <div class="t-auth"><div class="t-av rs-i">JP</div><div><div class="t-name">Jake P.</div><div class="t-role">CS Student, Toronto</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<div class="divider"></div>
+<section id="pricing" class="bg-alt">
+  <div style="text-align:center;margin-bottom:16px">
+    <div class="sec-label">Pricing</div>
+    <h2 class="sec-title ctr" style="margin-bottom:16px">Simple, honest pricing</h2>
+    <p class="sec-sub ctr" style="margin-bottom:32px">Start free. Full access to Chapter 1 of every language, forever. Upgrade when you&rsquo;re ready to go deeper.</p>
+  </div>
+  <div class="price-toggle">
+    <span>Monthly</span>
+    <button class="toggle" id="ptoggle" onclick="toggleBilling()"></button>
+    <span>Annual</span>
+    <span class="save">Save 45%</span>
+  </div>
+  <div class="price-grid">
+    <div class="price-card reveal">
+      <div class="p-tier">Free</div>
+      <div class="p-price"><span class="p-amt">$0</span><span class="p-per">/ forever</span></div>
+      <div class="p-desc">Try everything. Full Chapter 1 access across all 6 languages &mdash; no time limit, no card.</div>
+      <div class="p-div"></div>
+      <ul class="p-feats">
+        <li><div class="ck">&#10003;</div>Chapter 1 of all 6 languages</li>
+        <li><div class="ck">&#10003;</div>20 AI messages per day</li>
+        <li><div class="ck">&#10003;</div>Playground (no save)</li>
+        <li><div class="ck">&#10003;</div>Progress tracking</li>
+        <li><div class="xk">&#10005;</div><span style="color:var(--tm)">Daily challenges</span></li>
+        <li><div class="xk">&#10005;</div><span style="color:var(--tm)">Leaderboard ranking</span></li>
+      </ul>
+      <a href="#" class="btn btn-outline" style="width:100%;justify-content:center;padding:12px">Get started free</a>
+    </div>
+    <div class="price-card feat reveal">
+      <div class="p-tier">Premium</div>
+      <div class="p-price"><span class="p-amt" id="pp">$14.99</span><span class="p-per" id="pper">/ month</span></div>
+      <div class="p-desc" id="pdesc">Billed monthly. Cancel anytime. Full access to everything on the platform.</div>
+      <div class="p-div"></div>
+      <ul class="p-feats">
+        <li><div class="ck">&#10003;</div>All 6 languages &middot; all chapters</li>
+        <li><div class="ck">&#10003;</div>Unlimited AI chat</li>
+        <li><div class="ck">&#10003;</div>Daily challenges + bonus XP</li>
+        <li><div class="ck">&#10003;</div>Leaderboard ranking</li>
+        <li><div class="ck">&#10003;</div>2 streak freezes / month</li>
+        <li><div class="ck">&#10003;</div>Save playground snippets</li>
+      </ul>
+      <a href="#" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px">Start Premium &rarr;</a>
+    </div>
+    <div class="price-card reveal">
+      <div class="p-tier">Lifetime</div>
+      <div class="p-price"><span class="p-amt">$249</span><span class="p-per">one-time</span></div>
+      <div class="p-desc">Pay once. All future languages included. Exclusive Founder badge and community access.</div>
+      <div class="p-div"></div>
+      <ul class="p-feats">
+        <li><div class="ck">&#10003;</div>Everything in Premium</li>
+        <li><div class="ck">&#10003;</div>All future languages</li>
+        <li><div class="ck">&#10003;</div>Early feature access</li>
+        <li><div class="ck">&#10003;</div>Exclusive Founder badge</li>
+        <li><div class="ck">&#10003;</div>No subscription, ever</li>
+        <li><div class="ck">&#10003;</div>Private Slack community</li>
+      </ul>
+      <a href="#" class="btn btn-outline" style="width:100%;justify-content:center;padding:12px">Get Lifetime Access</a>
+    </div>
+  </div>
+  <p style="text-align:center;font-size:13px;color:var(--tm);margin-top:24px">&#127891; Student? 30% off with a valid .edu email.</p>
+</section>
+
+<!-- FAQ -->
+<div class="divider"></div>
+<section id="faq">
+  <div style="text-align:center;margin-bottom:56px">
+    <div class="sec-label">FAQ</div>
+    <h2 class="sec-title ctr">Common questions</h2>
+  </div>
+  <div class="faq-list">
+    <div class="faq"><div class="faq-q" onclick="faq(this)">How is this different from LeetCode?<span class="faq-chev">&#8964;</span></div><div class="faq-a">LeetCode is for interview prep &mdash; random algorithm problems with little guidance. CodeForge teaches you a language from scratch through a structured journey. Every exercise covers a specific concept, builds on the last one, and comes with a lesson and AI mentor. Think course, not problem bank.</div></div>
+    <div class="faq"><div class="faq-q" onclick="faq(this)">Do I need prior programming experience?<span class="faq-chev">&#8964;</span></div><div class="faq-a">Every journey starts from absolute zero &mdash; Hello World, variables, control flow. If you already know one language you can move quickly through early chapters. The AI adapts to your level and gives more or less explanation based on what you ask.</div></div>
+    <div class="faq"><div class="faq-q" onclick="faq(this)">How does code execution work? Is it safe?<span class="faq-chev">&#8964;</span></div><div class="faq-a">Your code runs in an isolated Docker container per language with no network access and strict CPU/memory limits. Each submission is fully sandboxed. There&rsquo;s a hard 10-second timeout to handle infinite loops.</div></div>
+    <div class="faq"><div class="faq-q" onclick="faq(this)">Can the AI just solve the exercise for me?<span class="faq-chev">&#8964;</span></div><div class="faq-a">The AI is designed to teach, not solve. On first attempts it gives conceptual hints and helps you understand errors. After 3 failed attempts it offers more direct guidance. You can always ask it to explain a concept, even if that concept is the core of the exercise.</div></div>
+    <div class="faq"><div class="faq-q" onclick="faq(this)">Can I cancel my subscription?<span class="faq-chev">&#8964;</span></div><div class="faq-a">Yes, anytime from settings. You keep access until the end of your billing period. No questions, no dark patterns. Your progress and code history are never deleted.</div></div>
+    <div class="faq"><div class="faq-q" onclick="faq(this)">Will more languages be added?<span class="faq-chev">&#8964;</span></div><div class="faq-a">Yes. The roadmap includes Java, Zig, and Kotlin. Lifetime plan holders get early access to all new languages as they&rsquo;re added, at no extra cost.</div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-sec">
+  <h2>Start writing code<br><span style="color:var(--accent)">today.</span></h2>
+  <p>Join 12,000+ developers who are learning by writing, not watching.</p>
+  <a href="#" class="btn btn-primary btn-lg">Get started for free &rarr;</a>
+  <p style="font-size:13px;color:var(--tm);margin-top:16px">No credit card required &nbsp;&middot;&nbsp; Free forever for Chapter 1</p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-grid">
+    <div>
+      <a href="#" class="logo" style="font-size:16px"><div class="logo-icon" style="width:28px;height:28px;font-size:13px">CF</div>CodeForge</a>
+      <p class="foot-desc">Write your first 10,000 lines. Six languages, hundreds of guided exercises, and an AI mentor that actually teaches.</p>
+    </div>
+    <div>
+      <div class="foot-col-t">Languages</div>
+      <ul class="foot-links"><li><a href="#">C++ Journey</a></li><li><a href="#">Python Journey</a></li><li><a href="#">JavaScript Journey</a></li><li><a href="#">TypeScript Journey</a></li><li><a href="#">Go Journey</a></li><li><a href="#">Rust Journey</a></li></ul>
+    </div>
+    <div>
+      <div class="foot-col-t">Product</div>
+      <ul class="foot-links"><li><a href="#">Playground</a></li><li><a href="#">Pricing</a></li><li><a href="#">Leaderboard</a></li><li><a href="#">Daily Challenges</a></li><li><a href="#">Changelog</a></li></ul>
+    </div>
+    <div>
+      <div class="foot-col-t">Company</div>
+      <ul class="foot-links"><li><a href="#">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Careers</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms</a></li></ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>&copy; 2026 CodeForge. All rights reserved.</span>
+    <div class="foot-soc">
+      <a href="#" class="soc">&#120143;</a>
+      <a href="#" class="soc">in</a>
+      <a href="#" class="soc">GH</a>
+      <a href="#" class="soc">DC</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+let annual = true;
+function toggleBilling(){
+  annual=!annual;
+  const t=document.getElementById('ptoggle');
+  t.className=annual?'toggle':'toggle off';
+  document.getElementById('pp').textContent=annual?'$8.25':'$14.99';
+  document.getElementById('pper').textContent='/ month';
+  document.getElementById('pdesc').textContent=annual?'Billed $99/year. Save 45% vs monthly. Cancel anytime.':'Billed monthly. Cancel anytime. Full access to everything.';
+}
+function faq(el){
+  const it=el.parentElement;
+  document.querySelectorAll('.faq').forEach(f=>{if(f!==it)f.classList.remove('open')});
+  it.classList.toggle('open');
+}
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')})},{threshold:0.08});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
