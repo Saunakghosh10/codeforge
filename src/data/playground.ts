@@ -1,4 +1,4 @@
-export const playgroundFilters = ["All", "Rs", "Go", "Py", "JS"] as const;
+export const playgroundFilters = ["All", "Rs", "Go", "Py", "JS", "C++", "TS"] as const;
 
 export const playgroundSnippets = [
   {
@@ -106,6 +106,54 @@ export const playgroundSnippets = [
       "",
       "const log = debounce(console.log, 250);",
       "log('debounced call ready');",
+    ],
+  },
+  {
+    id: "smart-ptr-cpp",
+    language: "cpp",
+    code: "C++",
+    title: "Unique Pointer",
+    date: "Mar 18",
+    preview: "auto p = std::make_unique<T>()",
+    runtime: "GCC 14",
+    output: "resource released",
+    tone: "bg-sky-300/12 text-sky-100",
+    lines: [
+      "#include <iostream>",
+      "#include <memory>",
+      "",
+      "struct Resource {",
+      "    Resource() { std::cout << \"acquired\\n\"; }",
+      "    ~Resource() { std::cout << \"released\\n\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    {",
+      "        auto p = std::make_unique<Resource>();",
+      "    }",
+      "    return 0;",
+      "}",
+    ],
+  },
+  {
+    id: "generic-ts",
+    language: "ts",
+    code: "TS",
+    title: "Generic Wrap",
+    date: "Mar 15",
+    preview: "type Wrapper<T> = { value: T }",
+    runtime: "Bun 1.1",
+    output: "value: 42",
+    tone: "bg-blue-300/12 text-blue-100",
+    lines: [
+      "type Wrapper<T> = { value: T };",
+      "",
+      "function wrap<T>(value: T): Wrapper<T> {",
+      "    return { value };",
+      "}",
+      "",
+      "const result = wrap(42);",
+      "console.log(`value: ${result.value}`);",
     ],
   },
 ] as const;

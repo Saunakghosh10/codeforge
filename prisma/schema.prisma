@@ -1,0 +1,172 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Tier {
+  FREE
+  PREMIUM
+  LIFETIME
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model User {
+  id                  String           @id @default(cuid())
+  email               String           @unique
+  name                String?
+  avatarUrl           String?
+  tier                Tier             @default(FREE)
+  xp                  Int              @default(0)
+  level               Int              @default(1)
+  streakCurrent       Int              @default(0)
+  streakLongest       Int              @default(0)
+  streakFreezeCount   Int              @default(0)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  progress            UserProgress[]
+  submissions         Submission[]
+  bookmarks           Bookmark[]
+  playgroundSnippets  PlaygroundSnippet[]
+  badges              UserBadge[]
+}
+
+model Language {
+  id            String     @id @default(cuid())
+  slug          String     @unique
+  name          String
+  description   String
+  color         String
+  iconUrl       String?
+  exerciseCount Int        @default(0)
+  chapters      Chapter[]
+  challenges    DailyChallenge[]
+}
+
+model Chapter {
+  id          String     @id @default(cuid())
+  languageId  String
+  language    Language   @relation(fields: [languageId], references: [id])
+  orderIndex  Int
+  title       String
+  description String
+  isPremium   Boolean    @default(false)
+  exercises   Exercise[]
+}
+
+model Exercise {
+  id                String           @id @default(cuid())
+  chapterId         String
+  chapter           Chapter          @relation(fields: [chapterId], references: [id])
+  orderIndex        Int
+  title             String
+  lessonHtml        String
+  instructionsHtml  String
+  starterCode       String
+  solutionCode      String
+  difficulty        Difficulty       @default(BEGINNER)
+  isDailyChallenge  Boolean          @default(false)
+  testCases         TestCase[]
+  userProgress      UserProgress[]
+  submissions       Submission[]
+  bookmarks         Bookmark[]
+  dailyChallenges   DailyChallenge[]
+}
+
+model TestCase {
+  id            String   @id @default(cuid())
+  exerciseId    String
+  exercise      Exercise @relation(fields: [exerciseId], references: [id])
+  name          String
+  expectedOutput String
+  isHidden      Boolean  @default(false)
+}
+
+model UserProgress {
+  userId      String
+  user        User           @relation(fields: [userId], references: [id])
+  exerciseId  String
+  exercise    Exercise       @relation(fields: [exerciseId], references: [id])
+  status      ProgressStatus @default(NOT_STARTED)
+  attempts    Int            @default(0)
+  passedAt    DateTime?
+  lastCode    String?
+
+  @@id([userId, exerciseId])
+}
+
+model Submission {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  exerciseId      String
+  exercise        Exercise @relation(fields: [exerciseId], references: [id])
+  code            String
+  languageVersion String
+  testResultsJson String
+  submittedAt     DateTime @default(now())
+}
+
+model Bookmark {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@id([userId, exerciseId])
+}
+
+model DailyChallenge {
+  date       DateTime @id
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id])
+  languageId String
+  language   Language @relation(fields: [languageId], references: [id])
+}
+
+model Badge {
+  id          String      @id @default(cuid())
+  name        String
+  description String
+  iconUrl     String
+  users       UserBadge[]
+}
+
+model UserBadge {
+  userId   String
+  user     User     @relation(fields: [userId], references: [id])
+  badgeId  String
+  badge    Badge    @relation(fields: [badgeId], references: [id])
+  earnedAt DateTime @default(now())
+
+  @@id([userId, badgeId])
+}
+
+model PlaygroundSnippet {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  languageId String
+  title      String
+  code       String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

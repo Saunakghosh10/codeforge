@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check, CheckCheck, Flame, Trophy, Zap } from "lucide-react";
+import { useState } from "react";
 
 import {
   dailyChallenges,
@@ -9,6 +10,8 @@ import {
   journeyFilters,
   leaderboardRows,
 } from "@/data/dashboard";
+import { exercises } from "@/data/exercises";
+import { JourneyMap } from "./journey-map";
 import { cn } from "@/lib/utils";
 
 function StatIcon({ icon }: { icon: string }) {
@@ -19,6 +22,7 @@ function StatIcon({ icon }: { icon: string }) {
 }
 
 export function DashboardHome() {
+  const [selectedLanguage, setSelectedLanguage] = useState("Rust");
   return (
     <main className="mx-auto max-w-[1280px] px-5 pb-16 pt-24 sm:px-6 lg:px-7">
       <section className="flex flex-wrap items-start justify-between gap-4">
@@ -107,11 +111,17 @@ export function DashboardHome() {
             Your Journeys
           </h2>
           <div className="flex flex-wrap gap-2">
-            {journeyFilters.map((filter) => (
+            {["Rust", "Go", "Python", "C++", "JavaScript", "TypeScript"].map((filter) => (
               <button
                 key={filter}
                 type="button"
-                className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/50 transition hover:border-white/20 hover:text-white"
+                onClick={() => setSelectedLanguage(filter)}
+                className={cn(
+                  "rounded-full border px-4 py-2 text-sm transition",
+                  selectedLanguage === filter
+                    ? "border-[#ff4fa2] bg-[#ff4fa2]/10 text-[#ff77b6]"
+                    : "border-white/10 bg-white/[0.03] text-white/50 hover:border-white/20 hover:text-white"
+                )}
               >
                 {filter}
               </button>
@@ -119,7 +129,15 @@ export function DashboardHome() {
           </div>
         </div>
 
-        <div className="mt-5 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 rounded-[2rem] border border-white/10 bg-white/[0.02]">
+          <JourneyMap 
+            exercises={Object.values(exercises).filter(ex => 
+              ex.meta.journeyLabel.toLowerCase().includes(selectedLanguage.toLowerCase())
+            )} 
+          />
+        </div>
+
+        <div className="mt-9 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {journeyCards.map((journey) => (
             <Link
               key={journey.language}
