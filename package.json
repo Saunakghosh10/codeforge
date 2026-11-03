@@ -12,6 +12,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.93.0",
     "@monaco-editor/react": "^4.7.0",
+    "@prisma/client": "^7.9.1",
     "@types/js-yaml": "^4.0.9",
     "chokidar": "^5.0.0",
     "framer-motion": "^12.38.0",
@@ -29,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
+    "prisma": "^7.9.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   },

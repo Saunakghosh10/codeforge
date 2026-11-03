@@ -297,7 +297,7 @@ export function ExerciseWorkspace({ exerciseData }: { exerciseData: ExerciseData
           <div className="flex-1 overflow-y-auto px-5 py-6">
             <p className="text-xs text-white/45">{exerciseMeta.problemTag}</p>
             <h1 className="mt-2 text-2xl font-semibold tracking-[-0.05em] text-white">
-              {exerciseMeta.title}
+              {exerciseData.title}
             </h1>
 
             <div className="mt-6">
@@ -749,7 +749,7 @@ export function ExerciseWorkspace({ exerciseData }: { exerciseData: ExerciseData
             <Bookmark className="h-4 w-4" />
           </button>
         </div>
-      </main>
+      </motion.main>
 
       <AnimatePresence>
         {showSuccess && (

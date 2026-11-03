@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Check, CheckCheck, Flame, Trophy, Zap } from "lucide-react";
 import { useState } from "react";
